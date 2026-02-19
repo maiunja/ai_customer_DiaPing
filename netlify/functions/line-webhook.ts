@@ -48,7 +48,21 @@ export const handler: Handler = async (event) => {
 
       // 2. 獲取當前狀態
       const { data: userState } = await supabase.from('user_states').select('*').eq('line_user_id', userId).single();
-      
+
+      // 0. 選單攔截層（新增這段）
+
+      const reservedCommands: Record<string, string> = {
+        "1": "📘 課程簡介內容...",
+        "2": "📝 報名方式說明...",
+        "3": "🏢 場地預約須知..."
+      };
+
+      // 只攔截「純數字」避免誤判
+      if (reservedCommands[userMessage]) {
+        await replyToLine(lineEvent.replyToken, reservedCommands[userMessage]);
+        continue; // 不往下執行 AI
+      }
+
       // 3. 關鍵字偵測
       const handoverKeywords = settings.handover_keywords
         ?.replace(/，/g, ',')
